@@ -1,0 +1,238 @@
+const canvas = document.getElementById("game-canvas");
+const ctx = canvas.getContext("2d");
+
+const packetsCountEl = document.getElementById("packets-count");
+const movesCountEl = document.getElementById("moves-count");
+const statusTextEl = document.getElementById("status-text");
+const overlayEl = document.getElementById("overlay");
+const overlayTitleEl = document.getElementById("overlay-title");
+const overlayMessageEl = document.getElementById("overlay-message");
+const startBtn = document.getElementById("start-btn");
+const resetBtn = document.getElementById("reset-btn");
+
+const TILE_SIZE = 40;
+
+// 1 = Wall, 0 = Path, 2 = Data Packet, 3 = Exit Port, 4 = Player Start
+const BASE_MAZE = [
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+  [1, 4, 0, 2, 1, 0, 0, 0, 2, 0, 1, 2, 0, 0, 1],
+  [1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1],
+  [1, 2, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 1, 2, 1],
+  [1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1],
+  [1, 0, 0, 2, 0, 0, 1, 0, 0, 2, 1, 0, 0, 0, 1],
+  [1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1],
+  [1, 2, 0, 0, 1, 0, 0, 2, 0, 0, 0, 2, 1, 0, 1],
+  [1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1],
+  [1, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 3, 1],
+  [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+];
+
+let maze = [];
+let player = { x: 1, y: 1 };
+let collected = 0;
+let totalPackets = 0;
+let moves = 0;
+let gameState = "ready"; // "ready" | "playing" | "won"
+
+function initGame() {
+  maze = BASE_MAZE.map((row) => [...row]);
+  collected = 0;
+  totalPackets = 0;
+  moves = 0;
+
+  for (let y = 0; y < maze.length; y++) {
+    for (let x = 0; x < maze[y].length; x++) {
+      if (maze[y][x] === 4) {
+        player = { x, y };
+        maze[y][x] = 0;
+      } else if (maze[y][x] === 2) {
+        totalPackets++;
+      }
+    }
+  }
+
+  updateHud();
+  render();
+}
+
+function updateHud() {
+  packetsCountEl.textContent = `${collected} / ${totalPackets}`;
+  movesCountEl.textContent = moves;
+
+  statusTextEl.className = "hud-value";
+  if (gameState === "ready") {
+    statusTextEl.textContent = "READY";
+    statusTextEl.classList.add("status-ready");
+  } else if (gameState === "playing") {
+    statusTextEl.textContent = "ACTIVE";
+    statusTextEl.classList.add("status-active");
+  } else {
+    statusTextEl.textContent = "DELIVERED";
+    statusTextEl.classList.add("status-won");
+  }
+}
+
+function startGame() {
+  initGame();
+  gameState = "playing";
+  overlayEl.classList.add("hidden");
+  updateHud();
+}
+
+function resetGame() {
+  gameState = "ready";
+  overlayTitleEl.textContent = "PACKET MAZE";
+  overlayMessageEl.textContent =
+    "Route your data packet through the maze, collect all nodes, and reach the exit port.";
+  startBtn.textContent = "START GAME";
+  overlayEl.classList.remove("hidden");
+  initGame();
+}
+
+function movePlayer(dx, dy) {
+  if (gameState !== "playing") return;
+
+  const nextX = player.x + dx;
+  const nextY = player.y + dy;
+
+  if (
+    nextY < 0 ||
+    nextY >= maze.length ||
+    nextX < 0 ||
+    nextX >= maze[0].length ||
+    maze[nextY][nextX] === 1
+  ) {
+    return;
+  }
+
+  player.x = nextX;
+  player.y = nextY;
+  moves++;
+
+  const cell = maze[nextY][nextX];
+  if (cell === 2) {
+    maze[nextY][nextX] = 0;
+    collected++;
+  } else if (cell === 3 && collected === totalPackets) {
+    gameState = "won";
+    overlayTitleEl.textContent = "TRANSMISSION COMPLETE";
+    overlayMessageEl.textContent = `All ${totalPackets} packets delivered to the exit port in ${moves} moves.`;
+    startBtn.textContent = "PLAY AGAIN";
+    overlayEl.classList.remove("hidden");
+  }
+
+  updateHud();
+  render();
+}
+
+function render(time = 0) {
+  const pulse = 0.5 + 0.5 * Math.sin(time * 0.006);
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Draw subtle background grid
+  ctx.strokeStyle = "rgba(0, 240, 255, 0.06)";
+  ctx.lineWidth = 1;
+  for (let y = 0; y <= maze.length; y++) {
+    ctx.beginPath();
+    ctx.moveTo(0, y * TILE_SIZE);
+    ctx.lineTo(canvas.width, y * TILE_SIZE);
+    ctx.stroke();
+  }
+  for (let x = 0; x <= maze[0].length; x++) {
+    ctx.beginPath();
+    ctx.moveTo(x * TILE_SIZE, 0);
+    ctx.lineTo(x * TILE_SIZE, canvas.height);
+    ctx.stroke();
+  }
+
+  // Draw maze tiles
+  for (let y = 0; y < maze.length; y++) {
+    for (let x = 0; x < maze[y].length; x++) {
+      const tile = maze[y][x];
+      const px = x * TILE_SIZE;
+      const py = y * TILE_SIZE;
+
+      if (tile === 1) {
+        ctx.fillStyle = "#0e1a33";
+        ctx.fillRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+        ctx.strokeStyle = "#1f3a6d";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(px + 2.5, py + 2.5, TILE_SIZE - 5, TILE_SIZE - 5);
+      } else if (tile === 2) {
+        const cx = px + TILE_SIZE / 2;
+        const cy = py + TILE_SIZE / 2;
+        const r = 5 + pulse * 1.8;
+
+        ctx.save();
+        ctx.shadowColor = "#00ff9d";
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = "#00ff9d";
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (tile === 3) {
+        const unlocked = collected === totalPackets;
+        const color = unlocked ? "#ff2e97" : "#4b5b7a";
+
+        ctx.save();
+        if (unlocked) {
+          ctx.shadowColor = "#ff2e97";
+          ctx.shadowBlur = 16;
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(px + 7, py + 7, TILE_SIZE - 14, TILE_SIZE - 14);
+        ctx.fillStyle = unlocked ? "rgba(255, 46, 151, 0.25)" : "rgba(75, 91, 122, 0.15)";
+        ctx.fillRect(px + 7, py + 7, TILE_SIZE - 14, TILE_SIZE - 14);
+        ctx.restore();
+      }
+    }
+  }
+
+  // Draw player packet
+  const pcx = player.x * TILE_SIZE + TILE_SIZE / 2;
+  const pcy = player.y * TILE_SIZE + TILE_SIZE / 2;
+
+  ctx.save();
+  ctx.shadowColor = "#00f0ff";
+  ctx.shadowBlur = 18;
+  ctx.fillStyle = "#00f0ff";
+  ctx.beginPath();
+  ctx.moveTo(pcx, pcy - 11);
+  ctx.lineTo(pcx + 11, pcy);
+  ctx.lineTo(pcx, pcy + 11);
+  ctx.lineTo(pcx - 11, pcy);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#e2f1ff";
+  ctx.beginPath();
+  ctx.arc(pcx, pcy, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function animate(time) {
+  render(time);
+  requestAnimationFrame(animate);
+}
+
+window.addEventListener("keydown", (e) => {
+  const key = e.key.toLowerCase();
+  if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
+    e.preventDefault();
+  }
+
+  if (key === "arrowup" || key === "w") movePlayer(0, -1);
+  else if (key === "arrowdown" || key === "s") movePlayer(0, 1);
+  else if (key === "arrowleft" || key === "a") movePlayer(-1, 0);
+  else if (key === "arrowright" || key === "d") movePlayer(1, 0);
+});
+
+startBtn.addEventListener("click", startGame);
+resetBtn.addEventListener("click", resetGame);
+
+initGame();
+requestAnimationFrame(animate);

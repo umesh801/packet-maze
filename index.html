@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Packet Maze</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="cyber-bg" aria-hidden="true"></div>
+
+  <main class="game-shell">
+    <header class="game-header">
+      <div class="title-block">
+        <span class="badge">SYS // 01</span>
+        <h1 class="game-title">PACKET <span>MAZE</span></h1>
+      </div>
+
+      <div class="hud">
+        <div class="hud-item">
+          <span class="hud-label">PACKETS</span>
+          <span class="hud-value" id="packets-count">0 / 0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">MOVES</span>
+          <span class="hud-value" id="moves-count">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">STATUS</span>
+          <span class="hud-value status-ready" id="status-text">READY</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="screen-frame">
+      <canvas id="game-canvas" width="600" height="440" aria-label="Packet Maze game screen"></canvas>
+
+      <div class="overlay" id="overlay">
+        <div class="overlay-card">
+          <h2 id="overlay-title">PACKET MAZE</h2>
+          <p id="overlay-message">Route your data packet through the maze, collect all nodes, and reach the exit port.</p>
+          <button type="button" id="start-btn" class="cyber-btn">START GAME</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="controls-bar">
+      <div class="controls-hint">
+        <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to move
+      </div>
+      <button type="button" id="reset-btn" class="cyber-btn cyber-btn-secondary">RESET</button>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

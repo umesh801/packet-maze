@@ -16,15 +16,15 @@ const resetBtn = document.getElementById("reset-btn");
 
 const TILE_SIZE = 40;
 
-// 1 = Wall, 0 = Path, 2 = Data Packet, 3 = Exit Port, 4 = Player Start
+// 1 = Wall, 0 = Path, 2 = Data Packet, 3 = Exit Port, 4 = Player Start, 5 = Firewall Hazard
 const BASE_MAZE = [
   [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
   [1, 4, 0, 2, 1, 0, 0, 0, 2, 0, 1, 2, 0, 0, 1],
   [1, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1],
   [1, 2, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 1, 2, 1],
-  [1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1],
+  [1, 0, 5, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1],
   [1, 0, 0, 2, 0, 0, 1, 0, 0, 2, 1, 0, 0, 0, 1],
-  [1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1],
+  [1, 1, 1, 1, 1, 0, 1, 1, 5, 0, 1, 1, 1, 0, 1],
   [1, 2, 0, 0, 1, 0, 0, 2, 0, 0, 0, 2, 1, 0, 1],
   [1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1],
   [1, 0, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 3, 1],
@@ -39,7 +39,7 @@ let collected = 0;
 let score = 0;
 let totalPackets = 0;
 let moves = 0;
-let gameState = "ready"; // "ready" | "playing" | "won"
+let gameState = "ready"; // "ready" | "playing" | "won" | "gameover"
 
 function initGame() {
   maze = BASE_MAZE.map((row) => [...row]);
@@ -75,9 +75,12 @@ function updateHud() {
   } else if (gameState === "playing") {
     statusTextEl.textContent = "ACTIVE";
     statusTextEl.classList.add("status-active");
-  } else {
+  } else if (gameState === "won") {
     statusTextEl.textContent = "DELIVERED";
     statusTextEl.classList.add("status-won");
+  } else {
+    statusTextEl.textContent = "GAME OVER";
+    statusTextEl.classList.add("status-gameover");
   }
 }
 
@@ -124,7 +127,13 @@ function movePlayer(dx, dy) {
   moves++;
 
   const cell = maze[nextY][nextX];
-  if (cell === 2) {
+  if (cell === 5) {
+    gameState = "gameover";
+    overlayTitleEl.textContent = "GAME OVER!";
+    overlayMessageEl.textContent = `Firewall hazard hit! Final Score: ${score} in ${moves} moves.`;
+    startBtn.textContent = "TRY AGAIN";
+    overlayEl.classList.remove("hidden");
+  } else if (cell === 2) {
     maze[nextY][nextX] = 0;
     collected++;
     score++;
@@ -226,6 +235,29 @@ function render(time = 0) {
         ctx.strokeRect(px + 7, py + 7, TILE_SIZE - 14, TILE_SIZE - 14);
         ctx.fillStyle = unlocked ? "rgba(255, 46, 151, 0.25)" : "rgba(75, 91, 122, 0.15)";
         ctx.fillRect(px + 7, py + 7, TILE_SIZE - 14, TILE_SIZE - 14);
+        ctx.restore();
+      } else if (tile === 5) {
+        const cx = px + TILE_SIZE / 2;
+        const cy = py + TILE_SIZE / 2;
+        const r = 8 + pulse * 1.6;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.shadowColor = "#ff4d4d";
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = "#ff4d4d";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-r, -r);
+        ctx.lineTo(r, r);
+        ctx.moveTo(r, -r);
+        ctx.lineTo(-r, r);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(255, 77, 77, 0.25)";
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 2, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
     }

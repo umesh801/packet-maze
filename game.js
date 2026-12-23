@@ -32,6 +32,7 @@ const BASE_MAZE = [
 
 let maze = [];
 let player = { x: 1, y: 1, dir: 0 }; // dir in radians (0 = right)
+let bumpTimer = 0;
 let collected = 0;
 let totalPackets = 0;
 let moves = 0;
@@ -107,6 +108,8 @@ function movePlayer(dx, dy) {
     nextX >= maze[0].length ||
     maze[nextY][nextX] === 1
   ) {
+    player.dir = Math.atan2(dy, dx);
+    bumpTimer = 10;
     return;
   }
 
@@ -160,12 +163,23 @@ function render(time = 0) {
       const py = y * TILE_SIZE;
 
       if (tile === 1) {
-        ctx.fillStyle = "#0e1a33";
-        ctx.fillRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
-        ctx.strokeStyle = "#1f3a6d";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(px + 2.5, py + 2.5, TILE_SIZE - 5, TILE_SIZE - 5);
-      } else if (tile === 2) {
+        // Raised cyber wall block
+        ctx.fillStyle = "#10213f";
+        ctx.fillRect(px + 1, py + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+        ctx.strokeStyle = "#295296";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px + 2, py + 2, TILE_SIZE - 4, TILE_SIZE - 4);
+        ctx.fillStyle = "rgba(0, 240, 255, 0.08)";
+        ctx.fillRect(px + 6, py + 6, TILE_SIZE - 12, TILE_SIZE - 12);
+      } else {
+        // Recessed walkable path tile
+        ctx.fillStyle = "#040914";
+        ctx.fillRect(px + 1, py + 1, TILE_SIZE - 2, TILE_SIZE - 2);
+        ctx.fillStyle = "rgba(0, 240, 255, 0.14)";
+        ctx.fillRect(px + TILE_SIZE / 2 - 1, py + TILE_SIZE / 2 - 1, 2, 2);
+      }
+
+      if (tile === 2) {
         const cx = px + TILE_SIZE / 2;
         const cy = py + TILE_SIZE / 2;
         const r = 5 + pulse * 1.8;
@@ -204,9 +218,13 @@ function render(time = 0) {
   ctx.save();
   ctx.translate(pcx, pcy);
 
-  // Subtle outer pulse ring
-  ctx.strokeStyle = `rgba(0, 240, 255, ${0.25 + pulse * 0.35})`;
-  ctx.lineWidth = 2;
+  // Subtle outer pulse ring (flashes magenta when blocked by a wall)
+  if (bumpTimer > 0) bumpTimer--;
+  const isBumped = bumpTimer > 0;
+  ctx.strokeStyle = isBumped
+    ? "rgba(255, 46, 151, 0.9)"
+    : `rgba(0, 240, 255, ${0.25 + pulse * 0.35})`;
+  ctx.lineWidth = isBumped ? 2.5 : 2;
   ctx.beginPath();
   ctx.arc(0, 0, 14 + pulse * 2, 0, Math.PI * 2);
   ctx.stroke();

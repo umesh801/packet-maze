@@ -9,7 +9,16 @@
 <body>
   <div class="cyber-bg" aria-hidden="true"></div>
 
-  <main class="game-shell">
+  <section class="start-screen" id="start-screen">
+    <div class="start-card">
+      <span class="badge">SYS // 01</span>
+      <h1 class="start-title">PACKET <span>MAZE</span></h1>
+      <p class="start-subtitle">Route your data packet through the maze, collect all nodes, and reach the exit port.</p>
+      <button type="button" id="home-start-btn" class="cyber-btn cyber-btn-lg">START GAME</button>
+    </div>
+  </section>
+
+  <main class="game-shell hidden" id="game-screen">
     <header class="game-header">
       <div class="title-block">
         <span class="badge">SYS // 01</span>
@@ -35,7 +44,7 @@
     <section class="screen-frame">
       <canvas id="game-canvas" width="600" height="440" aria-label="Packet Maze game screen"></canvas>
 
-      <div class="overlay" id="overlay">
+      <div class="overlay hidden" id="overlay">
         <div class="overlay-card">
           <h2 id="overlay-title">PACKET MAZE</h2>
           <p id="overlay-message">Route your data packet through the maze, collect all nodes, and reach the exit port.</p>

@@ -7,6 +7,9 @@ const statusTextEl = document.getElementById("status-text");
 const overlayEl = document.getElementById("overlay");
 const overlayTitleEl = document.getElementById("overlay-title");
 const overlayMessageEl = document.getElementById("overlay-message");
+const startScreenEl = document.getElementById("start-screen");
+const gameScreenEl = document.getElementById("game-screen");
+const homeStartBtn = document.getElementById("home-start-btn");
 const startBtn = document.getElementById("start-btn");
 const resetBtn = document.getElementById("reset-btn");
 
@@ -73,6 +76,8 @@ function updateHud() {
 }
 
 function startGame() {
+  startScreenEl.classList.add("hidden");
+  gameScreenEl.classList.remove("hidden");
   initGame();
   gameState = "playing";
   overlayEl.classList.add("hidden");
@@ -231,6 +236,7 @@ window.addEventListener("keydown", (e) => {
   else if (key === "arrowright" || key === "d") movePlayer(1, 0);
 });
 
+homeStartBtn.addEventListener("click", startGame);
 startBtn.addEventListener("click", startGame);
 resetBtn.addEventListener("click", resetGame);
 

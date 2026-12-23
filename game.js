@@ -33,6 +33,7 @@ const BASE_MAZE = [
 let maze = [];
 let player = { x: 1, y: 1, dir: 0 }; // dir in radians (0 = right)
 let bumpTimer = 0;
+let bursts = [];
 let collected = 0;
 let totalPackets = 0;
 let moves = 0;
@@ -122,6 +123,11 @@ function movePlayer(dx, dy) {
   if (cell === 2) {
     maze[nextY][nextX] = 0;
     collected++;
+    bursts.push({
+      x: nextX * TILE_SIZE + TILE_SIZE / 2,
+      y: nextY * TILE_SIZE + TILE_SIZE / 2,
+      life: 1,
+    });
   } else if (cell === 3 && collected === totalPackets) {
     gameState = "won";
     overlayTitleEl.textContent = "TRANSMISSION COMPLETE";
@@ -182,15 +188,24 @@ function render(time = 0) {
       if (tile === 2) {
         const cx = px + TILE_SIZE / 2;
         const cy = py + TILE_SIZE / 2;
-        const r = 5 + pulse * 1.8;
+        const s = 6 + pulse * 1.8;
 
         ctx.save();
+        ctx.translate(cx, cy);
         ctx.shadowColor = "#00ff9d";
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 12;
         ctx.fillStyle = "#00ff9d";
         ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.moveTo(0, -s);
+        ctx.lineTo(s, 0);
+        ctx.lineTo(0, s);
+        ctx.lineTo(-s, 0);
+        ctx.closePath();
         ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#e2fff4";
+        ctx.fillRect(-1.5, -1.5, 3, 3);
         ctx.restore();
       } else if (tile === 3) {
         const unlocked = collected === totalPackets;
@@ -209,6 +224,21 @@ function render(time = 0) {
         ctx.restore();
       }
     }
+  }
+
+  // Draw packet collection burst effects
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const b = bursts[i];
+    const radius = 8 + (1 - b.life) * 20;
+    ctx.save();
+    ctx.strokeStyle = `rgba(0, 255, 157, ${b.life})`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    b.life -= 0.06;
+    if (b.life <= 0) bursts.splice(i, 1);
   }
 
   // Draw player icon (glowing directional data packet)

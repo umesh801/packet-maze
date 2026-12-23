@@ -31,7 +31,7 @@ const BASE_MAZE = [
 ];
 
 let maze = [];
-let player = { x: 1, y: 1 };
+let player = { x: 1, y: 1, dir: 0 }; // dir in radians (0 = right)
 let collected = 0;
 let totalPackets = 0;
 let moves = 0;
@@ -46,7 +46,7 @@ function initGame() {
   for (let y = 0; y < maze.length; y++) {
     for (let x = 0; x < maze[y].length; x++) {
       if (maze[y][x] === 4) {
-        player = { x, y };
+        player = { x, y, dir: 0 };
         maze[y][x] = 0;
       } else if (maze[y][x] === 2) {
         totalPackets++;
@@ -112,6 +112,7 @@ function movePlayer(dx, dy) {
 
   player.x = nextX;
   player.y = nextY;
+  player.dir = Math.atan2(dy, dx);
   moves++;
 
   const cell = maze[nextY][nextX];
@@ -196,25 +197,39 @@ function render(time = 0) {
     }
   }
 
-  // Draw player packet
+  // Draw player icon (glowing directional data packet)
   const pcx = player.x * TILE_SIZE + TILE_SIZE / 2;
   const pcy = player.y * TILE_SIZE + TILE_SIZE / 2;
 
   ctx.save();
+  ctx.translate(pcx, pcy);
+
+  // Subtle outer pulse ring
+  ctx.strokeStyle = `rgba(0, 240, 255, ${0.25 + pulse * 0.35})`;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 14 + pulse * 2, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Rotate body to face movement direction
+  ctx.rotate(player.dir);
+
   ctx.shadowColor = "#00f0ff";
-  ctx.shadowBlur = 18;
+  ctx.shadowBlur = 16;
   ctx.fillStyle = "#00f0ff";
   ctx.beginPath();
-  ctx.moveTo(pcx, pcy - 11);
-  ctx.lineTo(pcx + 11, pcy);
-  ctx.lineTo(pcx, pcy + 11);
-  ctx.lineTo(pcx - 11, pcy);
+  ctx.moveTo(12, 0);
+  ctx.lineTo(-9, -9);
+  ctx.lineTo(-5, 0);
+  ctx.lineTo(-9, 9);
   ctx.closePath();
   ctx.fill();
 
+  // Inner bright core
+  ctx.shadowBlur = 0;
   ctx.fillStyle = "#e2f1ff";
   ctx.beginPath();
-  ctx.arc(pcx, pcy, 3.5, 0, Math.PI * 2);
+  ctx.arc(-1, 0, 3, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }

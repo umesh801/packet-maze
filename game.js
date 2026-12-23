@@ -1,6 +1,7 @@
 const canvas = document.getElementById("game-canvas");
 const ctx = canvas.getContext("2d");
 
+const scoreCountEl = document.getElementById("score-count");
 const packetsCountEl = document.getElementById("packets-count");
 const movesCountEl = document.getElementById("moves-count");
 const statusTextEl = document.getElementById("status-text");
@@ -35,6 +36,7 @@ let player = { x: 1, y: 1, dir: 0 }; // dir in radians (0 = right)
 let bumpTimer = 0;
 let bursts = [];
 let collected = 0;
+let score = 0;
 let totalPackets = 0;
 let moves = 0;
 let gameState = "ready"; // "ready" | "playing" | "won"
@@ -42,6 +44,7 @@ let gameState = "ready"; // "ready" | "playing" | "won"
 function initGame() {
   maze = BASE_MAZE.map((row) => [...row]);
   collected = 0;
+  score = 0;
   totalPackets = 0;
   moves = 0;
 
@@ -61,6 +64,7 @@ function initGame() {
 }
 
 function updateHud() {
+  scoreCountEl.textContent = score;
   packetsCountEl.textContent = `${collected} / ${totalPackets}`;
   movesCountEl.textContent = moves;
 
@@ -123,6 +127,7 @@ function movePlayer(dx, dy) {
   if (cell === 2) {
     maze[nextY][nextX] = 0;
     collected++;
+    score++;
     bursts.push({
       x: nextX * TILE_SIZE + TILE_SIZE / 2,
       y: nextY * TILE_SIZE + TILE_SIZE / 2,

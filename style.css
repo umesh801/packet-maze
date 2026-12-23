@@ -154,6 +154,11 @@ body {
   color: var(--text-main);
 }
 
+.hud-score {
+  color: var(--emerald);
+  text-shadow: 0 0 10px rgba(0, 255, 157, 0.45);
+}
+
 .status-ready {
   color: var(--cyan);
 }

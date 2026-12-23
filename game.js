@@ -47,6 +47,8 @@ function initGame() {
   score = 0;
   totalPackets = 0;
   moves = 0;
+  bumpTimer = 0;
+  bursts = [];
 
   for (let y = 0; y < maze.length; y++) {
     for (let x = 0; x < maze[y].length; x++) {
@@ -94,13 +96,7 @@ function startGame() {
 }
 
 function resetGame() {
-  gameState = "ready";
-  overlayTitleEl.textContent = "PACKET MAZE";
-  overlayMessageEl.textContent =
-    "Route your data packet through the maze, collect all nodes, and reach the exit port.";
-  startBtn.textContent = "START GAME";
-  overlayEl.classList.remove("hidden");
-  initGame();
+  startGame();
 }
 
 function movePlayer(dx, dy) {
@@ -131,7 +127,7 @@ function movePlayer(dx, dy) {
     gameState = "gameover";
     overlayTitleEl.textContent = "GAME OVER!";
     overlayMessageEl.textContent = `Firewall hazard hit! Final Score: ${score} in ${moves} moves.`;
-    startBtn.textContent = "TRY AGAIN";
+    startBtn.textContent = "RESTART";
     overlayEl.classList.remove("hidden");
   } else if (cell === 2) {
     maze[nextY][nextX] = 0;
@@ -146,7 +142,7 @@ function movePlayer(dx, dy) {
     gameState = "won";
     overlayTitleEl.textContent = "YOU WIN!";
     overlayMessageEl.textContent = `Score: ${score} — All ${totalPackets} data packets collected and delivered in ${moves} moves.`;
-    startBtn.textContent = "PLAY AGAIN";
+    startBtn.textContent = "RESTART";
     overlayEl.classList.remove("hidden");
   }
 

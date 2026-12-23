@@ -135,8 +135,8 @@ function movePlayer(dx, dy) {
     });
   } else if (cell === 3 && collected === totalPackets) {
     gameState = "won";
-    overlayTitleEl.textContent = "TRANSMISSION COMPLETE";
-    overlayMessageEl.textContent = `All ${totalPackets} packets delivered to the exit port in ${moves} moves.`;
+    overlayTitleEl.textContent = "YOU WIN!";
+    overlayMessageEl.textContent = `Score: ${score} — All ${totalPackets} data packets collected and delivered in ${moves} moves.`;
     startBtn.textContent = "PLAY AGAIN";
     overlayEl.classList.remove("hidden");
   }
